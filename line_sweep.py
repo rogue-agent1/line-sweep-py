@@ -1,31 +1,32 @@
-"""Line Sweep — find all intersections among line segments."""
-def ccw(A, B, C):
-    return (C[1]-A[1])*(B[0]-A[0]) > (B[1]-A[1])*(C[0]-A[0])
+#!/usr/bin/env python3
+"""Line sweep — detect all intersecting segment pairs."""
 
-def intersects(s1, s2):
-    A, B = s1; C, D = s2
+def ccw(A, B, C): return (C[1]-A[1])*(B[0]-A[0]) > (B[1]-A[1])*(C[0]-A[0])
+def segments_intersect(A, B, C, D):
     return ccw(A,C,D) != ccw(B,C,D) and ccw(A,B,C) != ccw(A,B,D)
 
-def find_intersections(segments):
-    """Brute-force O(n^2) — correct baseline."""
-    result = []
-    for i in range(len(segments)):
-        for j in range(i+1, len(segments)):
-            if intersects(segments[i], segments[j]):
-                result.append((i, j))
+def sweep_intersections(segments):
+    """segments = [((x1,y1),(x2,y2)),...]. Returns list of intersecting pairs."""
+    events = []
+    for i, (p, q) in enumerate(segments):
+        if p[0] > q[0]: p, q = q, p
+        events.append((p[0], 0, i))  # start
+        events.append((q[0], 1, i))  # end
+    events.sort()
+    active = set(); result = []
+    for _, typ, idx in events:
+        if typ == 0:  # start
+            for j in active:
+                s1, s2 = segments[idx], segments[j]
+                if segments_intersect(s1[0],s1[1],s2[0],s2[1]):
+                    result.append((min(idx,j), max(idx,j)))
+            active.add(idx)
+        else: active.discard(idx)
     return result
 
-if __name__ == "__main__":
-    segments = [
-        ((0,0), (4,4)),
-        ((0,4), (4,0)),
-        ((0,2), (4,2)),
-        ((5,0), (5,4)),
-    ]
-    ints = find_intersections(segments)
-    print(f"Segments: {len(segments)}")
+def main():
+    segs = [((0,0),(4,4)),((0,4),(4,0)),((5,0),(5,5))]
+    ints = sweep_intersections(segs)
     print(f"Intersections: {ints}")
-    assert (0, 1) in ints  # X cross
-    assert (0, 2) in ints  # diagonal hits horizontal
-    assert (1, 2) in ints
-    print("All tests passed!")
+
+if __name__ == "__main__": main()

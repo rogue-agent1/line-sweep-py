@@ -1,2 +1,5 @@
 # line-sweep-py
-Zero-dependency Python implementation.
+
+Line sweep for segment intersection detection
+
+Zero-dependency Python. Stdlib only.
